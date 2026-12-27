@@ -358,6 +358,39 @@ export class StyleUtils {
   }
 
   /**
+   * Sanitize a CSS size (the `height` attribute) before it is written into
+   * a stylesheet. Accepts a length or percentage, a bare number (pixels),
+   * a sizing keyword, or a calc(), min(), max(), clamp() or var()
+   * expression; anything else, including text that could close the
+   * declaration, yields the fallback.
+   * @param {*} value - Candidate size
+   * @param {string} [fallback='800px'] - Size to use when the value is not valid
+   * @returns {string} A safe CSS size
+   */
+  static sanitizeSize(value, fallback = '800px') {
+    if (typeof value !== 'string' && typeof value !== 'number') {
+      return fallback;
+    }
+    const size = String(value).trim();
+    if (size === '' || size.length > 100) {
+      return fallback;
+    }
+    if (/^\d+(\.\d+)?$/.test(size)) {
+      return `${size}px`;
+    }
+    if (/^\d*\.?\d+(%|[a-z]{1,5})$/i.test(size)) {
+      return size;
+    }
+    if (/^(auto|fit-content|max-content|min-content|inherit|initial|unset)$/i.test(size)) {
+      return size;
+    }
+    if (/^(calc|min|max|clamp|var)\([\w\s.,+\-*/%()]+\)$/i.test(size)) {
+      return size;
+    }
+    return fallback;
+  }
+
+  /**
    * Sanitize color value to prevent CSS injection
    * Returns the color if valid, or a fallback color if invalid
    */

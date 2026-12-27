@@ -138,6 +138,34 @@ export class ForceCalendar extends BaseComponent {
     }
   }
 
+  /**
+   * Date to open on: the `date` attribute when it parses, otherwise today.
+   * An unparseable value is ignored with a warning rather than left to
+   * throw while the first view is built.
+   * @private
+   */
+  _resolveInitialDate(value) {
+    if (!value) {
+      return new Date();
+    }
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      console.warn(`forcecal-main: ignoring invalid date "${value}"`);
+      return new Date();
+    }
+    return date;
+  }
+
+  /**
+   * First day of the week from the `week-starts-on` attribute (0 Sunday to
+   * 6 Saturday), defaulting to Sunday for anything else.
+   * @private
+   */
+  _resolveWeekStart(value) {
+    const day = parseInt(value, 10);
+    return day >= 0 && day <= 6 ? day : 0;
+  }
+
   initialize() {
     // Frameworks may set the property before customElements.define().
     this._upgradeProperty('readOnly');
@@ -146,10 +174,10 @@ export class ForceCalendar extends BaseComponent {
     // Initialize state manager with config from attributes
     const config = {
       view: this._resolveView(this.getAttribute('view')),
-      date: this.getAttribute('date') ? new Date(this.getAttribute('date')) : new Date(),
+      date: this._resolveInitialDate(this.getAttribute('date')),
       locale: this.getAttribute('locale') || 'en-US',
       timeZone: this.getAttribute('timezone') || Intl.DateTimeFormat().resolvedOptions().timeZone,
-      weekStartsOn: parseInt(this.getAttribute('week-starts-on') || '0'),
+      weekStartsOn: this._resolveWeekStart(this.getAttribute('week-starts-on')),
       readOnly: this.readOnly
     };
 
@@ -509,7 +537,7 @@ export class ForceCalendar extends BaseComponent {
   }
 
   getStyles() {
-    const height = this.getAttribute('height') || '800px';
+    const height = StyleUtils.sanitizeSize(this.getAttribute('height'));
 
     return `
             ${StyleUtils.getBaseStyles()}

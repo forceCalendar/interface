@@ -2,6 +2,8 @@
  * DOMUtils - DOM manipulation and event utilities
  */
 
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
 export class DOMUtils {
   /**
    * Create element with attributes and children
@@ -202,12 +204,17 @@ export class DOMUtils {
   }
 
   /**
-   * Escape HTML to prevent XSS
+   * Escape text for use in HTML markup, in element content and inside
+   * quoted attribute values alike. Quotes are escaped too, so a value such
+   * as an event id cannot close the attribute it is written into.
+   * @param {*} str - Value to escape (null and undefined become '')
+   * @returns {string} Escaped text
    */
   static escapeHTML(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
+    if (str === null || str === undefined) {
+      return '';
+    }
+    return String(str).replace(/[&<>"']/g, char => HTML_ESCAPES[char]);
   }
 
   /**
